@@ -1,0 +1,67 @@
+# general
+run_config:
+  seed: 42
+  model_id: "Qwen/Qwen2.5-3B-Instruct"
+  dataset_name: "countdown_3_4"
+  correction_incentive: "\nWait"
+  correction_steps: 2
+  val_size: 30
+  test_size: 0.1
+  max_prompt_length: 2048
+  max_seq_length: 4096
+  lora_rank: 64
+  # checkpoint_path: "./out/checkpoint-250"
+  gpu_memory_utilization: 0.7
+  reward_function_names:
+    - "iterative_answer_correctness_reward"
+    - "reasoning_format_reward"
+  validation_function_names:
+    - "answer_correctness_reward"
+
+# FastLanguageModel.from_pretrained
+model_args:
+  load_in_4bit: True
+  fast_inference: True
+  torch_dtype: "bfloat16"
+
+# lora
+lora_args:
+  # lora_alpha: 64
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  use_gradient_checkpointing: "unsloth"
+
+# trl train
+training_args:
+  output_dir: "out"
+  logging_dir_base: "logs"
+  learning_rate: 5.0e-6
+  adam_beta1: 0.9
+  adam_beta2: 0.99
+  weight_decay: 0.1
+  warmup_ratio: 0.1
+  lr_scheduler_type: "cosine"
+  optim: "paged_adamw_8bit"
+  logging_steps: 1
+  per_device_train_batch_size: 6
+  gradient_accumulation_steps: 1 # increase if OOM
+  num_generations: 6 # decrease if OOM
+  max_steps: 500
+  # num_train_epochs: 1
+  max_grad_norm: 0.1
+  report_to:
+    - "wandb"
+  log_completions: True
+  save_strategy: "steps"
+  save_steps: 50
+  save_total_limit: 10
+  val_steps: 50
+  val_batch_size: 5
+  correction_bonus: 0.5
+  debug: False

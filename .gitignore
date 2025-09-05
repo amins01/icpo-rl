@@ -1,0 +1,7 @@
+unsloth_compiled_cache/
+out/
+__pycache__/
+wandb/
+.vscode/
+
+.env
